@@ -1,0 +1,207 @@
+# Angular + TypeScript Coding Standards
+
+This folder contains the target Angular + TypeScript application. Follow these rules when working in this directory.
+
+## TypeScript Requirements
+
+- **Always use TypeScript** - No JavaScript files
+- **Strict typing** - Avoid `any` types. Use proper interfaces and types
+- **Type definitions** - All types/interfaces should be defined in `src/types.ts` or `src/models/` directory
+- **Input typing** - Always type `@Input()` properties with TypeScript interfaces
+- **Output typing** - Always type `@Output() EventEmitter` with generic types
+- **Service typing** - Explicitly type service methods and properties
+
+## Component Structure
+
+- **Standalone components** - Use standalone components (preferred over NgModules)
+- **Component files** - Use separate files: `.component.ts`, `.component.html`, `.component.css`
+- **Component naming** - Use PascalCase for class names: `TaskItemComponent`
+- **File naming** - Use kebab-case for files: `task-item.component.ts`
+- **Selector naming** - Use kebab-case with prefix: `app-task-item`
+
+## Angular Patterns
+
+- **Signals** - Use `signal<T>()` for reactive state (Angular 16+)
+- **Computed** - Use `computed()` for derived state (Angular 16+)
+- **Effects** - Use `effect()` for side effects (Angular 16+)
+- **Lifecycle hooks** - Use `ngOnInit`, `ngOnDestroy`, etc. when needed
+- **Inputs** - Use `@Input()` decorator with definite assignment (`!`) or default values
+- **Outputs** - Use `@Output() EventEmitter` with typed generics
+- **Services** - Use `@Injectable({ providedIn: 'root' })` for shared state/logic
+
+## Template Syntax
+
+- **Conditionals** - Use `*ngIf`, `*ngElse` structural directives
+- **Lists** - Use `*ngFor` with `trackBy` function: `*ngFor="let item of items; trackBy: trackByFn"`
+- **Event binding** - Use `(event)` syntax: `(click)`, `(change)`, `(input)`
+- **Property binding** - Use `[property]` syntax: `[class]`, `[value]`, `[checked]`
+- **Interpolation** - Use `{{ }}` for text interpolation
+- **Class binding** - Use `[class.className]="condition"` or `[ngClass]="object"`
+
+## File Organization
+
+- **Components** - Place in `src/app/components/` directory with component folder structure
+- **Services** - Place in `src/app/services/` directory
+- **Models/Types** - Place in `src/app/models/` or `src/types.ts`
+- **Utilities** - Place in `src/app/utils/` directory
+- **Component structure** - Each component in its own folder:
+  ```
+  components/
+    task-item/
+      task-item.component.ts
+      task-item.component.html
+      task-item.component.css
+  ```
+
+## Code Style
+
+- **Imports** - Group imports: Angular core, then Angular common, then local imports
+- **Spacing** - Use 2 spaces for indentation
+- **Semicolons** - Use semicolons consistently
+- **Quotes** - Use single quotes for strings (or follow existing pattern)
+- **Access modifiers** - Use explicit access modifiers: `public`, `private`, `protected`
+- **Definite assignment** - Use `!` for required `@Input()` properties: `@Input() task!: Task`
+
+## Best Practices
+
+- **Dependency injection** - Inject services in constructor
+- **OnPush change detection** - Consider using `ChangeDetectionStrategy.OnPush` for performance
+- **TrackBy functions** - Always provide `trackBy` function for `*ngFor` loops
+- **Type safety** - Preserve all TypeScript types from React source
+- **Service patterns** - Use services for shared state management (like React hooks)
+- **Standalone** - Prefer standalone components over NgModules when possible
+
+## Example Component Pattern
+
+```typescript
+// task-item.component.ts
+import { Component, Input, Output, EventEmitter } from '@angular/core'
+import { Task } from '../models/task.model'
+
+@Component({
+  selector: 'app-task-item',
+  standalone: true,
+  templateUrl: './task-item.component.html',
+  styleUrls: ['./task-item.component.css']
+})
+export class TaskItemComponent {
+  @Input() task!: Task
+  @Output() taskToggle = new EventEmitter<void>()
+  @Output() taskDelete = new EventEmitter<string>()
+
+  onToggle(): void {
+    this.taskToggle.emit()
+  }
+
+  onDelete(): void {
+    this.taskDelete.emit(this.task.id)
+  }
+}
+```
+
+```html
+<!-- task-item.component.html -->
+<li [class.completed]="task.completed">
+  <input 
+    type="checkbox" 
+    [checked]="task.completed" 
+    (change)="onToggle()" 
+  />
+  <span>{{ task.text }}</span>
+  <button (click)="onDelete()">Delete</button>
+</li>
+```
+
+## Service Pattern (for state management)
+
+```typescript
+// task.service.ts
+import { Injectable, signal, computed, effect } from '@angular/core'
+import { Task } from '../models/task.model'
+
+@Injectable({ providedIn: 'root' })
+export class TaskService {
+  private tasks = signal<Task[]>([])
+
+  // Computed signals
+  readonly tasksCount = computed(() => this.tasks().length)
+  readonly activeTasks = computed(() => 
+    this.tasks().filter(t => !t.completed)
+  )
+
+  constructor() {
+    // Load initial data
+    this.loadTasks()
+    
+    // Auto-save effect
+    effect(() => {
+      this.saveTasks(this.tasks())
+    })
+  }
+
+  getTasks(): Task[] {
+    return this.tasks()
+  }
+
+  addTask(text: string): void {
+    const newTask: Task = {
+      id: Date.now().toString(),
+      text,
+      completed: false,
+      createdAt: new Date().toISOString()
+    }
+    this.tasks.update(tasks => [...tasks, newTask])
+  }
+
+  toggleTask(id: string): void {
+    this.tasks.update(tasks =>
+      tasks.map(task =>
+        task.id === id ? { ...task, completed: !task.completed } : task
+      )
+    )
+  }
+
+  deleteTask(id: string): void {
+    this.tasks.update(tasks => tasks.filter(task => task.id !== id))
+  }
+
+  private loadTasks(): void {
+    // Implementation
+  }
+
+  private saveTasks(tasks: Task[]): void {
+    // Implementation
+  }
+}
+```
+
+## Using Services in Components
+
+```typescript
+import { Component, inject } from '@angular/core'
+import { TaskService } from '../services/task.service'
+
+@Component({
+  selector: 'app-task-list',
+  standalone: true,
+  templateUrl: './task-list.component.html'
+})
+export class TaskListComponent {
+  private taskService = inject(TaskService)
+  
+  tasks = this.taskService.getTasks()
+  
+  onToggle(id: string): void {
+    this.taskService.toggleTask(id)
+  }
+}
+```
+
+## Consistency Rules
+
+- Follow existing code patterns in this codebase
+- Match the style of existing components
+- Use the same naming conventions as the rest of the codebase
+- Maintain the same file structure and organization
+- Ensure all code is idiomatic Angular, not "React in Angular syntax"
+- Use modern Angular patterns (signals, standalone components) when available

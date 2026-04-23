@@ -1,0 +1,87 @@
+# React + TypeScript Coding Standards
+
+This folder contains the source React + TypeScript application. Follow these rules when working in this directory.
+
+## TypeScript Requirements
+
+- **Always use TypeScript** - No JavaScript files
+- **Strict typing** - Avoid `any` types. Use proper interfaces and types
+- **Type definitions** - All types/interfaces should be defined in `src/types.ts` or locally in component files
+- **Props interfaces** - Always define explicit interfaces for component props
+- **Function return types** - Explicitly type function return values when not obvious
+
+## Component Structure
+
+- **Functional components only** - Use function components, not class components
+- **Default exports** - Components should use default exports: `export default ComponentName`
+- **Props destructuring** - Destructure props in function parameters: `function Component({ prop1, prop2 }: Props)`
+- **Component naming** - Use PascalCase for component names and files: `TaskItem.tsx`
+
+## React Patterns
+
+- **Hooks** - Use React hooks (`useState`, `useEffect`, custom hooks)
+- **State management** - Use `useState` for local state, custom hooks for shared state
+- **Event handlers** - Use arrow functions or named functions for event handlers
+- **Event types** - Type event handlers: `(e: FormEvent<HTMLFormElement>) => void`
+- **JSX** - Use JSX syntax, not `React.createElement`
+- **className** - Use `className` (not `class`) for CSS classes
+
+## File Organization
+
+- **Components** - Place in `src/components/` directory
+- **Hooks** - Place in `src/hooks/` directory
+- **Utilities** - Place in `src/utils/` directory
+- **Types** - Shared types in `src/types.ts`, component-specific types in component files
+- **File naming** - Match component name: `TaskItem.tsx` for `TaskItem` component
+
+## Code Style
+
+- **Imports** - Group imports: React imports, then local imports
+- **Spacing** - Use 2 spaces for indentation
+- **Semicolons** - Use semicolons consistently
+- **Quotes** - Use single quotes for strings (or follow existing pattern)
+- **Arrow functions** - Prefer arrow functions for callbacks and event handlers
+
+## Best Practices
+
+- **Pure functions** - Keep utility functions pure (no side effects)
+- **Error handling** - Handle errors in utility functions (localStorage, API calls)
+- **Accessibility** - Use semantic HTML and proper ARIA attributes when needed
+- **Performance** - Use `key` prop in lists, avoid unnecessary re-renders
+- **Comments** - Add comments for complex logic, not obvious code
+
+## Example Component Pattern
+
+```typescript
+import { useState } from 'react'
+import { SomeType } from '../types'
+
+interface ComponentProps {
+  prop1: string
+  prop2: number
+  onAction: (value: string) => void
+}
+
+function Component({ prop1, prop2, onAction }: ComponentProps) {
+  const [state, setState] = useState<string>('')
+
+  const handleClick = () => {
+    onAction(state)
+  }
+
+  return (
+    <div className="component">
+      {/* JSX content */}
+    </div>
+  )
+}
+
+export default Component
+```
+
+## Consistency Rules
+
+- Follow existing code patterns in this codebase
+- Match the style of existing components
+- Use the same naming conventions as the rest of the codebase
+- Maintain the same file structure and organization

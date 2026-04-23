@@ -1,0 +1,148 @@
+# Vue 3 + TypeScript Coding Standards
+
+This folder contains the target Vue 3 + TypeScript application. Follow these rules when working in this directory.
+
+## TypeScript Requirements
+
+- **Always use TypeScript** - No JavaScript files
+- **Strict typing** - Avoid `any` types. Use proper interfaces and types
+- **Type definitions** - All types/interfaces should be defined in `src/types.ts` or locally in component files
+- **Props typing** - Always use `defineProps<Props>()` with explicit TypeScript interfaces
+- **Emits typing** - Always use `defineEmits<Emits>()` with typed event signatures
+- **Function return types** - Explicitly type function return values when not obvious
+
+## Component Structure
+
+- **Composition API only** - Use `<script setup lang="ts">` syntax, NOT Options API
+- **Single File Components** - Use `.vue` files with `<script setup>`, `<template>`, and `<style>` blocks
+- **Component naming** - Use PascalCase for component names and files: `TaskItem.vue`
+- **Default exports** - Not needed with `<script setup>`, but composables should use named exports
+
+## Vue 3 Patterns
+
+- **Reactive state** - Use `ref<T>()` for primitives, `reactive<T>()` for objects (use sparingly)
+- **Computed properties** - Use `computed()` for derived state
+- **Watchers** - Use `watch()` or `watchEffect()` for side effects
+- **Props** - Use `defineProps<Props>()` with TypeScript interface
+- **Emits** - Use `defineEmits<Emits>()` with typed event signatures
+- **Template syntax** - Use Vue template directives, not JSX
+
+## Template Syntax
+
+- **Conditionals** - Use `v-if`, `v-else-if`, `v-else` (not `v-show` unless needed)
+- **Lists** - Use `v-for` with `:key` binding: `v-for="item in items" :key="item.id"`
+- **Event binding** - Use `@event` shorthand: `@click`, `@change`, `@input`
+- **Property binding** - Use `:prop` shorthand: `:class`, `:value`, `:checked`
+- **Interpolation** - Use `{{ }}` for text interpolation
+- **Class binding** - Use `:class="{ className: condition }"` or `:class="[array]"`
+
+## File Organization
+
+- **Components** - Place in `src/components/` directory
+- **Composables** - Place in `src/composables/` or `src/hooks/` directory
+- **Utilities** - Place in `src/utils/` directory
+- **Types** - Shared types in `src/types.ts`, component-specific types in component files
+- **File naming** - Match component name: `TaskItem.vue` for `TaskItem` component
+
+## Code Style
+
+- **Script setup** - Always use `<script setup lang="ts">` at the top of script block
+- **Imports** - Group imports: Vue imports, then type imports, then local imports
+- **Spacing** - Use 2 spaces for indentation
+- **Semicolons** - Use semicolons consistently
+- **Quotes** - Use single quotes for strings (or follow existing pattern)
+- **Ref access** - Remember to use `.value` when accessing refs in script (not in template)
+
+## Best Practices
+
+- **Composables** - Extract reusable logic into composables (same pattern as React hooks)
+- **Type safety** - Preserve all TypeScript types from React source
+- **Reactive patterns** - Prefer `ref` over `reactive` for most cases
+- **Template refs** - Use `ref<HTMLElement>()` for DOM element references
+- **Props validation** - TypeScript provides compile-time validation, no runtime `props` object needed
+- **Event handling** - Use typed emits, not inline handlers in template when possible
+
+## Example Component Pattern
+
+```vue
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { SomeType } from '@/types'
+
+interface Props {
+  prop1: string
+  prop2: number
+}
+
+const props = defineProps<Props>()
+
+interface Emits {
+  (e: 'action', value: string): void
+}
+
+const emit = defineEmits<Emits>()
+
+const state = ref<string>('')
+
+const computedValue = computed(() => {
+  return props.prop1 + props.prop2
+})
+
+const handleClick = () => {
+  emit('action', state.value)
+}
+</script>
+
+<template>
+  <div class="component">
+    <p>{{ computedValue }}</p>
+    <button @click="handleClick">Click me</button>
+  </div>
+</template>
+
+<style scoped>
+.component {
+  /* styles */
+}
+</style>
+```
+
+## Composables Pattern
+
+```typescript
+// composables/useFeature.ts
+import { ref, computed } from 'vue'
+import { SomeType } from '@/types'
+
+interface UseFeatureReturn {
+  data: Ref<SomeType[]>
+  addItem: (item: SomeType) => void
+  removeItem: (id: string) => void
+}
+
+export function useFeature(): UseFeatureReturn {
+  const data = ref<SomeType[]>([])
+
+  const addItem = (item: SomeType) => {
+    data.value.push(item)
+  }
+
+  const removeItem = (id: string) => {
+    data.value = data.value.filter(item => item.id !== id)
+  }
+
+  return {
+    data,
+    addItem,
+    removeItem
+  }
+}
+```
+
+## Consistency Rules
+
+- Follow existing code patterns in this codebase
+- Match the style of existing components
+- Use the same naming conventions as the rest of the codebase
+- Maintain the same file structure and organization
+- Ensure all code is idiomatic Vue 3, not "React in Vue syntax"
